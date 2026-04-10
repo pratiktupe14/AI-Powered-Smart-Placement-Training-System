@@ -1,0 +1,73 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id           Int           @id @default(autoincrement())
+  name         String
+  email        String        @unique
+  password     String
+  role         String        @default("student") // "student", "recruiter", "admin"
+  skills       String?       // JSON string or comma separated
+  createdAt    DateTime      @default(now())
+  resumes      Resume[]
+  applications Application[]
+  insights     AiInsight[]
+}
+
+model Job {
+  id           Int           @id @default(autoincrement())
+  title        String
+  company      String
+  description  String
+  requirements String?       // JSON string or comma separated
+  location     String?
+  createdAt    DateTime      @default(now())
+  applications Application[]
+}
+
+model Application {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  jobId     Int
+  status    String   @default("pending") // "pending", "interviewing", "placed"
+  score     Int?
+  createdAt DateTime @default(now())
+  
+  user      User     @relation(fields: [userId], references: [id])
+  job       Job      @relation(fields: [jobId], references: [id])
+}
+
+model Resume {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  fileName  String
+  fileUrl   String
+  createdAt DateTime @default(now())
+  
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  userId    Int      // 0 for global broadcast, otherwise specific
+  title     String
+  message   String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model AiInsight {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  prompt    String
+  response  String
+  createdAt DateTime @default(now())
+  
+  user      User     @relation(fields: [userId], references: [id])
+}
